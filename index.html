@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#07090f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JetX Predictor">
+<meta name="description" content="JetX SmartSoft Predictor — Prédiction statistique avancée">
+<link rel="manifest" href="data:application/json,{%22name%22:%22JetX%20Predictor%22,%22short_name%22:%22JetX%22,%22display%22:%22standalone%22,%22background_color%22:%22%2307090f%22,%22theme_color%22:%22%2307090f%22}">
+<title>JetX Predictor v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<style>
+:root{
+  --bg:#07090f;--s1:#0e1118;--s2:#141720;--border:#1e2235;
+  --blue:#3b82f6;--cyan:#06b6d4;--green:#22c55e;
+  --yellow:#f59e0b;--red:#ef4444;--orange:#f97316;--purple:#a78bfa;
+  --text:#e2e8f8;--muted:#4a526e;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono',monospace;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 80% 55% at 50% -5%,rgba(59,130,246,0.12) 0%,transparent 60%),radial-gradient(ellipse 45% 35% at 85% 85%,rgba(249,115,22,0.08) 0%,transparent 55%)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(59,130,246,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.02) 1px,transparent 1px);background-size:32px 32px}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:28px 14px 100px}
+
+/* HEADER */
+header{text-align:center;margin-bottom:28px;position:relative}
+.lang-btn{position:absolute;right:0;top:0;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:0.75rem;font-weight:600;cursor:pointer;letter-spacing:0.08em}
+.lang-btn:hover{border-color:var(--blue);color:var(--text)}
+.brand-icon{font-size:2.2rem;filter:drop-shadow(0 0 20px rgba(249,115,22,0.7));display:block;margin-bottom:6px}
+.brand-name{font-family:'Rajdhani',sans-serif;font-size:clamp(1.8rem,6vw,3rem);font-weight:800;letter-spacing:0.04em;color:#fff;line-height:1}
+.brand-name em{font-style:normal;background:linear-gradient(90deg,var(--orange),var(--yellow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-sub{font-size:0.65rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.version-badge{display:inline-block;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.25);border-radius:12px;padding:2px 10px;font-size:0.6rem;color:var(--purple);letter-spacing:0.12em;margin-top:5px}
+
+/* INSTALL BANNER */
+#install-banner{display:none;align-items:center;justify-content:space-between;gap:10px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:0.75rem;color:var(--blue)}
+#install-banner.show{display:flex}
+.install-btn{background:var(--blue);border:none;border-radius:7px;padding:6px 14px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* CARD */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,0.5),transparent)}
+.card-title{font-family:'Rajdhani',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title::before{content:'';width:3px;height:14px;background:var(--blue);border-radius:2px;flex-shrink:0}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:3px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:60px;font-family:'Rajdhani',sans-serif;font-size:0.75rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;padding:8px 4px;border-radius:9px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:all 0.18s;text-align:center;white-space:nowrap}
+.tab.active{background:var(--s2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.5)}
+.tab-pane{display:none}
+.tab-pane.active{display:block;animation:fadeUp 0.25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* FORM */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+label{font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+input,select{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:11px 13px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:0.88rem;outline:none;transition:border-color 0.2s,box-shadow 0.2s;width:100%}
+input:focus,select:focus{border-color:rgba(59,130,246,0.55);box-shadow:0 0 0 3px rgba(59,130,246,0.1)}
+input::placeholder{color:var(--muted);opacity:0.45}
+select option{background:var(--s2)}
+
+/* BUTTONS */
+.btn-predict{width:100%;margin-top:6px;background:linear-gradient(135deg,#1a3fa8,var(--blue));border:none;border-radius:10px;padding:15px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 20px rgba(59,130,246,0.3);touch-action:manipulation}
+.btn-predict:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(59,130,246,0.45)}
+.btn-predict:active{transform:scale(0.98)}
+.btn-sm{font-family:'Rajdhani',sans-serif;font-size:0.74rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;padding:8px 14px;border-radius:7px;border:none;cursor:pointer;transition:all 0.15s;touch-action:manipulation}
+.btn-add{background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.3);color:var(--blue)}
+.btn-add:hover{background:rgba(59,130,246,0.25)}
+.btn-danger{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);color:var(--red)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--text)}
+.btn-green{background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);color:var(--green)}
+
+/* COUNTDOWN TIMER */
+#countdown-bar{display:none;margin-bottom:14px}
+#countdown-bar.show{display:block;animation:fadeUp 0.3s ease}
+.cdown-card{background:linear-gradient(135deg,#0a1628,#0d1f38);border:1px solid rgba(59,130,246,0.3);border-radius:14px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cdown-label{font-family:'Rajdhani',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted)}
+.cdown-time{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:800;color:var(--cyan);text-shadow:0 0 20px rgba(6,182,212,0.5);letter-spacing:0.05em;min-width:80px;text-align:center}
+.cdown-time.urgent{color:var(--red);text-shadow:0 0 20px rgba(239,68,68,0.5);animation:pulse 0.5s infinite}
+.cdown-progress{width:100%;height:5px;background:rgba(59,130,246,0.15);border-radius:3px;overflow:hidden;margin-top:6px}
+.cdown-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:3px;transition:width 1s linear}
+.sound-toggle{background:transparent;border:1px solid var(--border);border-radius:7px;padding:6px 10px;cursor:pointer;font-size:1rem;transition:border-color 0.2s}
+.sound-toggle:hover{border-color:var(--cyan)}
+
+/* PREDICTION RESULT */
+#pred-result{display:none}
+#pred-result.show{display:block;animation:fadeUp 0.4s ease}
+.pred-main{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:400px){.pred-main{grid-template-columns:1fr}}
+.pred-box{border-radius:12px;padding:20px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;overflow:hidden}
+.pred-box::before{content:'';position:absolute;inset:0;opacity:0.04;background:radial-gradient(circle at 50% 0%,#fff,transparent 70%)}
+.pred-box.mult-box{background:linear-gradient(145deg,#0a1628,#0f2240);border:1px solid rgba(59,130,246,0.35)}
+.pred-box.time-box{background:linear-gradient(145deg,#0f1a10,#142415);border:1px solid rgba(34,197,94,0.3)}
+.pred-icon{font-size:1.4rem;line-height:1}
+.pred-label{font-size:0.6rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted)}
+.pred-value{font-family:'Rajdhani',sans-serif;font-weight:800;font-size:clamp(2rem,7vw,3.2rem);line-height:1;letter-spacing:-0.01em}
+.pred-sub{font-size:0.7rem;color:var(--muted)}
+
+/* CASHOUT BOX */
+.cashout-box{background:linear-gradient(135deg,#0e1f10,#142218);border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cashout-left{display:flex;flex-direction:column;gap:4px}
+.cashout-lbl{font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted)}
+.cashout-val{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:800;color:var(--green);text-shadow:0 0 16px rgba(34,197,94,0.35);line-height:1}
+.cashout-sub{font-size:0.7rem;color:#86efac}
+.cashout-right{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.cashout-pill{background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.2);border-radius:6px;padding:4px 10px;font-size:0.7rem;color:var(--green);text-align:center}
+.cashout-pill.safe{background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.2);color:var(--cyan)}
+.cashout-pill.risky{background:rgba(249,115,22,0.1);border-color:rgba(249,115,22,0.2);color:var(--orange)}
+
+.signal-badge{display:inline-flex;align-items:center;gap:6px;font-family:'Rajdhani',sans-serif;font-size:0.76rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:12px}
+.sig-low{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3)}
+.sig-mid{background:rgba(245,158,11,0.15);color:var(--yellow);border:1px solid rgba(245,158,11,0.3)}
+.sig-high{background:rgba(34,197,94,0.15);color:var(--green);border:1px solid rgba(34,197,94,0.3)}
+.sig-epic{background:rgba(139,92,246,0.15);color:#c4b5fd;border:1px solid rgba(139,92,246,0.3)}
+.pulse{animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+
+.conf-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.conf-track{flex:1;background:var(--s2);border-radius:5px;height:7px;overflow:hidden}
+.conf-fill{height:100%;border-radius:5px;transition:width 1s cubic-bezier(.22,.68,0,1.2)}
+.conf-txt{font-size:0.68rem;color:var(--muted);white-space:nowrap}
+
+.range-row{display:flex;justify-content:space-between;align-items:center;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-size:0.76rem;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.range-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.95rem}
+
+.prob-pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.prob-pill{display:flex;flex-direction:column;align-items:center;background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;flex:1;min-width:64px}
+.prob-thresh{font-size:0.62rem;color:var(--muted);margin-bottom:2px}
+.prob-pct{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.05rem}
+
+.analysis-box{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:0.75rem;line-height:1.85;color:#94a3c8}
+.analysis-box p+p{margin-top:5px}
+
+/* HISTORY */
+.hist-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.hist-item{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:9px 12px}
+.hist-num{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.72rem;color:var(--muted);width:22px;flex-shrink:0;text-align:right}
+.hist-mult{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.05rem;min-width:58px}
+.hist-time{font-size:0.7rem;color:var(--muted);flex:1}
+.hist-del{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:5px;padding:2px 7px;color:var(--red);cursor:pointer;font-size:0.68rem;font-family:'Rajdhani',sans-serif;touch-action:manipulation}
+.hist-empty{text-align:center;padding:24px;color:var(--muted);font-size:0.78rem}
+
+/* VERIFY */
+.verify-result{border-radius:9px;padding:12px 14px;margin-top:10px;font-size:0.78rem;display:none}
+.verify-result.show{display:block;animation:fadeUp 0.3s ease}
+.vr-ok{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);color:#86efac}
+.vr-fail{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);color:#fca5a5}
+.vr-info{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);color:#93c5fd}
+.v-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+@media(max-width:400px){.v-grid{grid-template-columns:1fr}}
+.v-box{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px 11px}
+.v-lbl{font-size:0.56rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.v-val{font-size:0.68rem;word-break:break-all;line-height:1.5}
+
+/* SETTINGS */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-info{display:flex;flex-direction:column;gap:3px}
+.setting-name{font-size:0.82rem;color:var(--text)}
+.setting-desc{font-size:0.65rem;color:var(--muted)}
+.toggle{width:44px;height:24px;background:var(--border);border-radius:12px;position:relative;cursor:pointer;transition:background 0.2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--blue)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform 0.2s}
+.toggle.on::after{transform:translateX(20px)}
+
+.disclaimer{font-size:0.64rem;color:var(--muted);line-height:1.7;padding:10px 13px;background:rgba(20,23,32,0.6);border-radius:8px;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <button class="lang-btn" onclick="cycleLang()" id="lang-btn">🌍 FR</button>
+  <span class="brand-icon">✈️</span>
+  <div class="brand-name">Jet<em>X</em> Predictor</div>
+  <div class="brand-sub" data-i18n="subtitle">SmartSoft · Prédiction Statistique Avancée</div>
+  <div><span class="version-badge">v2.0 · PWA Ready</span></div>
+</header>
+
+<!-- DIGITAL CLOCK -->
+<div style="display:flex;justify-content:center;margin-bottom:16px">
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:12px 28px;text-align:center;position:relative;overflow:hidden">
+    <div style="position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,rgba(6,182,212,0.5),transparent)"></div>
+    <div id="clock-time" style="font-family:'Rajdhani',sans-serif;font-size:clamp(2rem,8vw,3.2rem);font-weight:800;letter-spacing:0.08em;color:var(--cyan);text-shadow:0 0 24px rgba(6,182,212,0.5);line-height:1">00:00:00</div>
+    <div id="clock-date" style="font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-top:4px">— —</div>
+  </div>
+</div>
+
+<!-- PWA INSTALL BANNER -->
+<div id="install-banner">
+  <span data-i18n="install_msg">📲 Installer l'app sur votre téléphone</span>
+  <button class="install-btn" onclick="installPWA()" data-i18n="install_btn">Installer</button>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="countdown-bar">
+  <div class="cdown-card">
+    <div>
+      <div class="cdown-label" data-i18n="next_round">Prochain round dans</div>
+      <div class="cdown-time" id="cdown-display">--:--</div>
+      <div class="cdown-progress"><div class="cdown-fill" id="cdown-fill" style="width:100%"></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+      <button class="sound-toggle" id="sound-btn" onclick="toggleSound()" title="Son">🔔</button>
+      <button class="btn-sm btn-danger" onclick="stopCountdown()" style="font-size:0.65rem;padding:5px 10px" data-i18n="stop">Arrêter</button>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="goTab('predict',this)" data-i18n="tab_predict">🎯 Prédire</button>
+  <button class="tab" onclick="goTab('history',this)" data-i18n="tab_history">📋 Historique</button>
+  <button class="tab" onclick="goTab('verify',this)" data-i18n="tab_verify">🔍 Vérifier</button>
+  <button class="tab" onclick="goTab('settings',this)" data-i18n="tab_settings">⚙️ Réglages</button>
+</div>
+
+<!-- ══════ PREDICT ══════ -->
+<div class="tab-pane active" id="tab-predict">
+  <div class="card">
+    <div class="card-title" data-i18n="last_round">Dernier round connu</div>
+    <div class="field">
+      <label data-i18n="lbl_mult">Multiplicateur (ex: 7.38)</label>
+      <input type="number" id="p-mult" step="0.01" min="1.01" placeholder="ex: 7.38" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label data-i18n="lbl_time">Heure du round (ex: 13:17:32)</label>
+      <input type="text" id="p-time" placeholder="ex: 13:17:32" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label data-i18n="lbl_hash">Hash (optionnel)</label>
+      <input type="text" id="p-hash" placeholder="0C51D4A6B268CB25…">
+    </div>
+    <button class="btn-predict" onclick="predict()" data-i18n="btn_predict">⚡ PRÉDIRE LE PROCHAIN ROUND</button>
+  </div>
+
+  <div id="pred-result">
+    <!-- Signal -->
+    <div style="display:flex;justify-content:center;margin-bottom:4px">
+      <div class="signal-badge pulse" id="r-signal">—</div>
+    </div>
+
+    <!-- Main 2 boxes -->
+    <div class="pred-main">
+      <div class="pred-box mult-box">
+        <div class="pred-icon">✈️</div>
+        <div class="pred-label" data-i18n="pred_mult">Multiplicateur prédit</div>
+        <div class="pred-value" id="r-mult" style="color:var(--blue)">—</div>
+        <div class="pred-sub" id="r-mult-cat">—</div>
+      </div>
+      <div class="pred-box time-box">
+        <div class="pred-icon">⏱</div>
+        <div class="pred-label" data-i18n="pred_time">Heure estimée</div>
+        <div class="pred-value" id="r-time" style="color:var(--green)">—</div>
+        <div class="pred-sub" id="r-time-sub">—</div>
+      </div>
+    </div>
+
+    <!-- CASHOUT BOX -->
+    <div class="cashout-box" id="cashout-box">
+      <div class="cashout-left">
+        <div class="cashout-lbl" data-i18n="cashout_lbl">💰 Seuil de cashout optimal</div>
+        <div class="cashout-val" id="cashout-val">—</div>
+        <div class="cashout-sub" id="cashout-sub">—</div>
+      </div>
+      <div class="cashout-right" id="cashout-pills"></div>
+    </div>
+
+    <!-- Confidence -->
+    <div class="conf-row">
+      <div class="conf-track"><div class="conf-fill" id="r-conf-bar" style="width:0%"></div></div>
+      <div class="conf-txt" id="r-conf-txt">—</div>
+    </div>
+
+    <!-- Range + Duration -->
+    <div class="range-row">
+      <span style="color:var(--muted);font-size:0.68rem" data-i18n="range">Fourchette</span>
+      <span class="range-val" id="r-range" style="color:var(--yellow)">—</span>
+      <span style="color:var(--muted);font-size:0.68rem" data-i18n="duration">Durée</span>
+      <span class="range-val" id="r-duration" style="color:var(--cyan)">—</span>
+    </div>
+
+    <!-- Probabilities -->
+    <div class="prob-pills" id="r-pills"></div>
+
+    <!-- Analysis -->
+    <div class="analysis-box" id="r-analysis"></div>
+  </div>
+</div>
+
+<!-- ══════ HISTORY ══════ -->
+<div class="tab-pane" id="tab-history">
+  <div class="card">
+    <div class="card-title" data-i18n="add_round">Ajouter un round</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div class="field" style="flex:1;min-width:100px;margin-bottom:0">
+        <label data-i18n="lbl_mult">Multiplicateur</label>
+        <input type="number" id="h-mult" step="0.01" min="1.01" placeholder="6.22" inputmode="decimal">
+      </div>
+      <div class="field" style="flex:1;min-width:100px;margin-bottom:0">
+        <label data-i18n="lbl_time">Heure</label>
+        <input type="text" id="h-time" placeholder="13:14:48" inputmode="numeric">
+      </div>
+      <button class="btn-sm btn-add" style="height:42px" onclick="addToHist()" data-i18n="add">+ Ajouter</button>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn-sm btn-ghost" onclick="showBulk()" data-i18n="bulk">📥 Import lot</button>
+      <button class="btn-sm btn-green" onclick="exportJSON()" data-i18n="export">💾 Exporter</button>
+      <button class="btn-sm btn-ghost" onclick="importJSON()" data-i18n="import">📂 Importer</button>
+      <button class="btn-sm btn-danger" onclick="clearHist()" data-i18n="clear">🗑 Vider</button>
+      <input type="file" id="json-file" accept=".json" style="display:none" onchange="loadJSON(event)">
+    </div>
+    <div id="bulk-area" style="display:none;margin-top:12px">
+      <div class="field" style="margin-bottom:8px">
+        <label data-i18n="bulk_hint">Une ligne = multiplicateur ou multiplicateur,heure</label>
+        <textarea id="bulk-txt" style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font-family:JetBrains Mono;font-size:0.8rem;width:100%;min-height:80px;outline:none;resize:vertical" placeholder="7.38,13:17:32&#10;2.87,13:16:50&#10;14.87"></textarea>
+      </div>
+      <button class="btn-sm btn-add" onclick="processBulk()" data-i18n="import_ok">✅ Importer</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span data-i18n="history">Historique</span> — <span id="h-count">0</span> rounds</div>
+    <div class="hist-list" id="hist-list">
+      <div class="hist-empty" data-i18n="no_rounds">Aucun round. Utilisez la Prédiction ou ajoutez ici.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ VERIFY ══════ -->
+<div class="tab-pane" id="tab-verify">
+  <div class="card">
+    <div class="card-title" data-i18n="verify_title">Vérifier l'intégrité d'un round</div>
+    <div class="field">
+      <label data-i18n="hash_lbl">HASH (affiché avant le round)</label>
+      <input type="text" id="v-hash" placeholder="0C51D4A6B268CB25F0EAF2A31…">
+    </div>
+    <div class="field">
+      <label data-i18n="result_lbl">RÉSULTAT (après — ex: 6.22_uuid…)</label>
+      <input type="text" id="v-result" placeholder="6.22_e1b26e4a-44fa-4fa4-9fbd-f…">
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px">
+      <button class="btn-sm btn-add" onclick="doVerify()" data-i18n="verify_btn">🔍 Vérifier</button>
+      <button class="btn-sm btn-ghost" onclick="clearVerify()">✕</button>
+    </div>
+    <div class="verify-result" id="v-result-box"></div>
+    <div id="v-detail" style="display:none"><div class="v-grid" id="v-grid"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-i18n="how_title">Comment ça marche</div>
+    <div style="font-size:0.75rem;line-height:1.85;color:#94a3c8">
+      <p>① <strong style="color:var(--blue)">HASH</strong> = SHA-256(RÉSULTAT) — avant le round</p>
+      <p>② <strong style="color:var(--orange)">RÉSULTAT</strong> = <code style="background:var(--s2);padding:1px 5px;border-radius:4px">multiplicateur_UUID</code> — après</p>
+      <p style="margin-top:6px">Si SHA-256(RÉSULTAT) = HASH → ✅ pas de triche</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SETTINGS ══════ -->
+<div class="tab-pane" id="tab-settings">
+  <div class="card">
+    <div class="card-title" data-i18n="settings_title">Réglages</div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name" data-i18n="sound_name">🔔 Alerte sonore</div>
+        <div class="setting-desc" data-i18n="sound_desc">Bip quand le prochain round approche</div>
+      </div>
+      <button class="toggle on" id="t-sound" onclick="toggleSetting('sound')"></button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name" data-i18n="autotime_name">⏱ Heure automatique</div>
+        <div class="setting-desc" data-i18n="autotime_desc">Utilise l'heure actuelle si non saisie</div>
+      </div>
+      <button class="toggle on" id="t-autotime" onclick="toggleSetting('autotime')"></button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name" data-i18n="countdown_name">⏳ Compte à rebours auto</div>
+        <div class="setting-desc" data-i18n="countdown_desc">Lance le timer après chaque prédiction</div>
+      </div>
+      <button class="toggle on" id="t-countdown" onclick="toggleSetting('countdown')"></button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name" data-i18n="lang_name">🌍 Langue</div>
+        <div class="setting-desc" data-i18n="lang_desc">Français / English / Malagasy</div>
+      </div>
+      <select id="lang-select" onchange="setLang(this.value)" style="width:auto;padding:7px 10px;font-size:0.78rem">
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+        <option value="mg">Malagasy</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" data-i18n="data_title">Données</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-sm btn-green" onclick="exportJSON()" data-i18n="export">💾 Exporter JSON</button>
+      <button class="btn-sm btn-ghost" onclick="importJSON()" data-i18n="import">📂 Importer JSON</button>
+      <button class="btn-sm btn-danger" onclick="clearHist()" data-i18n="clear_all">🗑 Tout effacer</button>
+    </div>
+    <p style="margin-top:12px;font-size:0.68rem;color:var(--muted)" id="data-info">—</p>
+  </div>
+
+  <div class="disclaimer" data-i18n="disclaimer">
+    ⚠ Analyse statistique uniquement. JetX utilise un RNG certifié — chaque round est mathématiquement indépendant. Ces estimations ne garantissent aucun résultat. Jouez de manière responsable.
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ════════════════════════════════════════════════
+// I18N — TRANSLATIONS
+// ════════════════════════════════════════════════
+const LANGS = {
+  fr: {
+    subtitle:'SmartSoft · Prédiction Statistique Avancée',
+    install_msg:'📲 Installer l\'app sur votre téléphone',
+    install_btn:'Installer',
+    next_round:'Prochain round dans',
+    stop:'Arrêter',
+    tab_predict:'🎯 Prédire',
+    tab_history:'📋 Historique',
+    tab_verify:'🔍 Vérifier',
+    tab_settings:'⚙️ Réglages',
+    last_round:'Dernier round connu',
+    lbl_mult:'Multiplicateur (ex: 7.38)',
+    lbl_time:'Heure du round (ex: 13:17:32)',
+    lbl_hash:'Hash (optionnel)',
+    btn_predict:'⚡ PRÉDIRE LE PROCHAIN ROUND',
+    pred_mult:'Multiplicateur prédit',
+    pred_time:'Heure estimée',
+    cashout_lbl:'💰 Seuil de cashout optimal',
+    range:'Fourchette',
+    duration:'Durée',
+    add_round:'Ajouter un round',
+    add:'+ Ajouter',
+    bulk:'📥 Import lot',
+    export:'💾 Exporter',
+    import:'📂 Importer',
+    clear:'🗑 Vider',
+    bulk_hint:'Une ligne = multiplicateur ou multiplicateur,heure',
+    import_ok:'✅ Importer',
+    history:'Historique',
+    no_rounds:'Aucun round. Utilisez Prédiction ou ajoutez ici.',
+    verify_title:'Vérifier l\'intégrité d\'un round',
+    hash_lbl:'HASH (affiché avant le round)',
+    result_lbl:'RÉSULTAT (après — ex: 6.22_uuid…)',
+    verify_btn:'🔍 Vérifier',
+    how_title:'Comment ça marche',
+    settings_title:'Réglages',
+    sound_name:'🔔 Alerte sonore',
+    sound_desc:'Bip quand le prochain round approche',
+    autotime_name:'⏱ Heure automatique',
+    autotime_desc:'Utilise l\'heure actuelle si non saisie',
+    countdown_name:'⏳ Compte à rebours auto',
+    countdown_desc:'Lance le timer après chaque prédiction',
+    lang_name:'🌍 Langue',
+    lang_desc:'Français / English / Malagasy',
+    data_title:'Données',
+    clear_all:'🗑 Tout effacer',
+    disclaimer:'⚠ Analyse statistique uniquement. JetX utilise un RNG certifié — chaque round est mathématiquement indépendant. Ces estimations ne garantissent aucun résultat. Jouez de manière responsable.',
+    sig_low:'⬇ Signal BAS', sig_mid:'➡ Signal MOYEN', sig_high:'⬆ Signal HAUT', sig_epic:'🚀 Signal FORT',
+    conf_lbl: (n,r) => `Confiance : ${n}% — ${r} round${r>1?'s':''}`,
+    cashout_sub: (v) => `Cashout conseillé à ${v}x pour max sécurité`,
+    safe:'🛡 Conservateur', optimal:'🎯 Optimal', aggressive:'⚡ Agressif',
+    lbl_crash:'💥 Crash rapide', lbl_low:'⬇ Bas', lbl_mid:'➡ Moyen', lbl_high:'⬆ Haut', lbl_vhigh:'🚀 Très haut', lbl_legend:'🌟 Légendaire',
+    dur_label: s => `~${s}s`,
+    next_end: t => `Fin estimée : ${t}`,
+    rounds_in_mem: n => `${n} round${n>1?'s':''} en mémoire`,
+    analysis_1round:'📊 1 round — prédiction basée sur les stats globales JetX.',
+    analysis_nrounds: (n,p,g) => `📊 ${n} rounds — mix ${p}% perso / ${g}% stats globales.`,
+    analysis_lowstreak: n => `🔴 ${n} rounds bas consécutifs — probabilité de rebond augmentée.`,
+    analysis_regup: p => `📈 Régression haussière attendue (+${p}% de force).`,
+    analysis_regdown: p => `📉 Correction à la baisse probable (${p}% de force).`,
+    analysis_volatility: s => `⚡ Forte volatilité σ=${s} — cashout conservateur conseillé.`,
+    analysis_dur: (d,s,e) => `⏱ Durée estimée : ~${d}s (de ${s} à ${e}).`,
+  },
+  en: {
+    subtitle:'SmartSoft · Advanced Statistical Prediction',
+    install_msg:'📲 Install app on your phone',
+    install_btn:'Install',
+    next_round:'Next round in',
+    stop:'Stop',
+    tab_predict:'🎯 Predict',
+    tab_history:'📋 History',
+    tab_verify:'🔍 Verify',
+    tab_settings:'⚙️ Settings',
+    last_round:'Last known round',
+    lbl_mult:'Multiplier (e.g. 7.38)',
+    lbl_time:'Round time (e.g. 13:17:32)',
+    lbl_hash:'Hash (optional)',
+    btn_predict:'⚡ PREDICT NEXT ROUND',
+    pred_mult:'Predicted multiplier',
+    pred_time:'Estimated time',
+    cashout_lbl:'💰 Optimal cashout target',
+    range:'Range',
+    duration:'Duration',
+    add_round:'Add a round',
+    add:'+ Add',
+    bulk:'📥 Bulk import',
+    export:'💾 Export',
+    import:'📂 Import',
+    clear:'🗑 Clear',
+    bulk_hint:'One line = multiplier or multiplier,time',
+    import_ok:'✅ Import',
+    history:'History',
+    no_rounds:'No rounds yet. Use Predict or add here.',
+    verify_title:'Verify round integrity',
+    hash_lbl:'HASH (shown before round)',
+    result_lbl:'RESULT (after — e.g. 6.22_uuid…)',
+    verify_btn:'🔍 Verify',
+    how_title:'How it works',
+    settings_title:'Settings',
+    sound_name:'🔔 Sound alert',
+    sound_desc:'Beep when next round approaches',
+    autotime_name:'⏱ Auto time',
+    autotime_desc:'Use current time if not entered',
+    countdown_name:'⏳ Auto countdown',
+    countdown_desc:'Start timer after each prediction',
+    lang_name:'🌍 Language',
+    lang_desc:'Français / English / Malagasy',
+    data_title:'Data',
+    clear_all:'🗑 Clear all',
+    disclaimer:'⚠ Statistical analysis only. JetX uses certified RNG — each round is mathematically independent. These estimates do not guarantee results. Play responsibly.',
+    sig_low:'⬇ LOW Signal', sig_mid:'➡ MED Signal', sig_high:'⬆ HIGH Signal', sig_epic:'🚀 STRONG Signal',
+    conf_lbl: (n,r) => `Confidence: ${n}% — ${r} round${r>1?'s':''}`,
+    cashout_sub: v => `Recommended cashout at ${v}x for max safety`,
+    safe:'🛡 Safe', optimal:'🎯 Optimal', aggressive:'⚡ Aggressive',
+    lbl_crash:'💥 Quick crash', lbl_low:'⬇ Low', lbl_mid:'➡ Medium', lbl_high:'⬆ High', lbl_vhigh:'🚀 Very high', lbl_legend:'🌟 Legendary',
+    dur_label: s => `~${s}s`,
+    next_end: t => `End estimate: ${t}`,
+    rounds_in_mem: n => `${n} round${n>1?'s':''} in memory`,
+    analysis_1round:'📊 1 round — prediction based on global JetX stats.',
+    analysis_nrounds: (n,p,g) => `📊 ${n} rounds — ${p}% personal / ${g}% global stats.`,
+    analysis_lowstreak: n => `🔴 ${n} consecutive low rounds — rebound probability increased.`,
+    analysis_regup: p => `📈 Upward regression expected (+${p}% force).`,
+    analysis_regdown: p => `📉 Downward correction likely (${p}% force).`,
+    analysis_volatility: s => `⚡ High volatility σ=${s} — conservative cashout advised.`,
+    analysis_dur: (d,s,e) => `⏱ Est. duration: ~${d}s (${s} to ${e}).`,
+  },
+  mg: {
+    subtitle:'SmartSoft · Faminanana Statistika',
+    install_msg:'📲 Apetraho amin\'ny finday',
+    install_btn:'Apetraho',
+    next_round:'Fihodinana manaraka ao',
+    stop:'Ankipy',
+    tab_predict:'🎯 Fanambarana',
+    tab_history:'📋 Tantara',
+    tab_verify:'🔍 Hamarino',
+    tab_settings:'⚙️ Firafitra',
+    last_round:'Ny fihodinana farany',
+    lbl_mult:'Mampitombo (ex: 7.38)',
+    lbl_time:'Ora (ex: 13:17:32)',
+    lbl_hash:'Hash (tsy voatery)',
+    btn_predict:'⚡ HAMBARAKO NY MANARAKA',
+    pred_mult:'Mampitombo voaramana',
+    pred_time:'Ora voatombana',
+    cashout_lbl:'💰 Fotoana tsara kokoa',
+    range:'Elaelana',
+    duration:'Faharetan\'ny',
+    add_round:'Hanampy fihodinana',
+    add:'+ Hanampy',
+    bulk:'📥 Nampidira betsaka',
+    export:'💾 Halefa',
+    import:'📂 Nampidira',
+    clear:'🗑 Fafao',
+    bulk_hint:'Andalana iray = mampitombo na mampitombo,ora',
+    import_ok:'✅ Nampidira',
+    history:'Tantara',
+    no_rounds:'Tsy misy fihodinana. Ampiasao Fanambarana na ampio eto.',
+    verify_title:'Hamarino ny fihindrana',
+    hash_lbl:'HASH (alefa alohan\'ny fihodinana)',
+    result_lbl:'VOKATRA (aorian\'ny)',
+    verify_btn:'🔍 Hamarino',
+    how_title:'Ahoana ny fomba fiasa',
+    settings_title:'Firafitra',
+    sound_name:'🔔 Fampitandremana',
+    sound_desc:'Veo rehefa manakaiky ny fihodinana',
+    autotime_name:'⏱ Ora otomatika',
+    autotime_desc:'Ampiasao ny ora ankehitriny raha tsy voatohy',
+    countdown_name:'⏳ Fisehoana manidina',
+    countdown_desc:'Manomboka ny fotoana aorian\'ny fanambarana',
+    lang_name:'🌍 Fiteny',
+    lang_desc:'Français / English / Malagasy',
+    data_title:'Data',
+    clear_all:'🗑 Fafao daholo',
+    disclaimer:'⚠ Fanadihadiana statistika ihany. JetX mampiasa RNG voamarina — ny fihodinana tsirairay tsy miankina ara-matematika. Aza manolotra vola betsaka.',
+    sig_low:'⬇ Famantarana AMBANY', sig_mid:'➡ Famantarana ANTONONY', sig_high:'⬆ Famantarana AVY', sig_epic:'🚀 Famantarana MAHERY',
+    conf_lbl: (n,r) => `Fahatokisana : ${n}% — ${r} fihodinana`,
+    cashout_sub: v => `Cashout tsara amin\'ny ${v}x`,
+    safe:'🛡 Azo atokisana', optimal:'🎯 Tena tsara', aggressive:'⚡ Tohanana',
+    lbl_crash:'💥 Miverina haingana', lbl_low:'⬇ Ambany', lbl_mid:'➡ Antonony', lbl_high:'⬆ Avo', lbl_vhigh:'🚀 Ambony', lbl_legend:'🌟 Mahagaga',
+    dur_label: s => `~${s}s`,
+    next_end: t => `Faran\'ny : ${t}`,
+    rounds_in_mem: n => `${n} fihodinana`,
+    analysis_1round:'📊 1 fihodinana — voarakitra amin\'ny statistika JetX maneran-tany.',
+    analysis_nrounds: (n,p,g) => `📊 ${n} fihodinana — ${p}% manokana / ${g}% maneran-tany.`,
+    analysis_lowstreak: n => `🔴 ${n} fihodinana ambany mifanesy — ahitana fiverenana avo.`,
+    analysis_regup: p => `📈 Fiverenana avo (+${p}% hery).`,
+    analysis_regdown: p => `📉 Fihemorana voatombana (${p}% hery).`,
+    analysis_volatility: s => `⚡ Fihodinana σ=${s} — mifidy cashout mailo.`,
+    analysis_dur: (d,s,e) => `⏱ Faharetan\'ny : ~${d}s (${s} hatramin\'ny ${e}).`,
+  }
+};
+
+let lang = localStorage.getItem('jetx_lang') || 'fr';
+function t(key){ return LANGS[lang][key] || LANGS['fr'][key] || key }
+
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(typeof LANGS[lang][k]==='string') el.textContent=LANGS[lang][k];
+  });
+  document.getElementById('lang-btn').textContent = `🌍 ${lang.toUpperCase()}`;
+  document.getElementById('lang-select').value = lang;
+  updateDataInfo();
+}
+
+function cycleLang(){
+  const order=['fr','en','mg'];
+  lang = order[(order.indexOf(lang)+1)%3];
+  localStorage.setItem('jetx_lang',lang);
+  applyI18n();
+}
+function setLang(l){ lang=l; localStorage.setItem('jetx_lang',l); applyI18n(); }
+
+// ════════════════════════════════════════════════
+// STATE & SETTINGS
+// ════════════════════════════════════════════════
+let rounds = JSON.parse(localStorage.getItem('jetx_v2')||'[]');
+let settings = JSON.parse(localStorage.getItem('jetx_settings')||'{"sound":true,"autotime":true,"countdown":true}');
+
+function save(){ localStorage.setItem('jetx_v2',JSON.stringify(rounds)); updateDataInfo(); }
+function saveSets(){ localStorage.setItem('jetx_settings',JSON.stringify(settings)); }
+
+function toggleSetting(k){
+  settings[k] = !settings[k];
+  saveSets();
+  document.getElementById('t-'+k).classList.toggle('on', settings[k]);
+}
+
+function updateDataInfo(){
+  const el=document.getElementById('data-info');
+  if(el) el.textContent = `${rounds.length} rounds stockés · ${(JSON.stringify(rounds).length/1024).toFixed(1)} KB`;
+}
+
+// ════════════════════════════════════════════════
+// PWA
+// ════════════════════════════════════════════════
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+function installPWA(){
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; document.getElementById('install-banner').classList.remove('show'); }
+}
+
+// ════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════
+function goTab(name,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='history') renderHist();
+}
+
+// ════════════════════════════════════════════════
+// AUDIO
+// ════════════════════════════════════════════════
+let soundOn = true;
+function toggleSound(){ soundOn=!soundOn; document.getElementById('sound-btn').textContent=soundOn?'🔔':'🔕'; }
+
+function beep(freq=880, dur=0.12, vol=0.3){
+  if(!soundOn||!settings.sound) return;
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const osc=ctx.createOscillator(); const gain=ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value=freq; gain.gain.value=vol;
+    osc.start(); osc.stop(ctx.currentTime+dur);
+    gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
+  }catch(e){}
+}
+
+function playAlert(){
+  beep(880,0.1,0.4); setTimeout(()=>beep(1100,0.15,0.4),150); setTimeout(()=>beep(1320,0.2,0.4),320);
+}
+
+// ════════════════════════════════════════════════
+// COUNTDOWN
+// ════════════════════════════════════════════════
+let cdownTimer=null, cdownTotal=0, cdownLeft=0;
+
+function startCountdown(secs){
+  if(!settings.countdown) return;
+  stopCountdown();
+  cdownTotal = secs; cdownLeft = secs;
+  document.getElementById('countdown-bar').classList.add('show');
+  updateCdown();
+  cdownTimer = setInterval(()=>{
+    cdownLeft--;
+    updateCdown();
+    if(cdownLeft<=5 && cdownLeft>0) beep(660,0.06,0.2);
+    if(cdownLeft<=0){ playAlert(); stopCountdown(); }
+  }, 1000);
+}
+
+function updateCdown(){
+  const m=Math.floor(cdownLeft/60), s=cdownLeft%60;
+  const disp=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const el=document.getElementById('cdown-display');
+  el.textContent=disp;
+  el.className='cdown-time'+(cdownLeft<=5?' urgent':'');
+  const pct=cdownTotal>0?(cdownLeft/cdownTotal*100):0;
+  document.getElementById('cdown-fill').style.width=pct+'%';
+}
+
+function stopCountdown(){
+  clearInterval(cdownTimer); cdownTimer=null;
+  document.getElementById('countdown-bar').classList.remove('show');
+}
+
+// ════════════════════════════════════════════════
+// TIME UTILS
+// ════════════════════════════════════════════════
+function estimateDur(mult){ return Math.round(20 + Math.min(Math.log(Math.max(mult,1.01))*9, 45)); }
+
+function addSecs(timeStr, secs){
+  let base;
+  if(timeStr && timeStr.match(/\d{1,2}:\d{2}/)){
+    const p=timeStr.split(':').map(Number);
+    base=(p[0]||0)*3600+(p[1]||0)*60+(p[2]||0);
+  } else {
+    const n=new Date(); base=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
+  }
+  const total=base+secs;
+  const h=Math.floor(total/3600)%24, m=Math.floor((total%3600)/60), s=total%60;
+  return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+}
+
+function nowStr(){ const d=new Date(); return [d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':'); }
+
+// ════════════════════════════════════════════════
+// PREDICTION ENGINE
+// ════════════════════════════════════════════════
+const GLOBAL={avg:3.8,p15:0.80,p2:0.48,p3:0.30,p5:0.18,p10:0.08,p20:0.03};
+
+function buildModel(){
+  const mults=rounds.map(r=>r.mult), n=mults.length;
+  const blendW=Math.min(n/25,1);
+  const localAvg=n>0?mults.reduce((a,b)=>a+b,0)/n:GLOBAL.avg;
+  const effectiveAvg=blendW*localAvg+(1-blendW)*GLOBAL.avg;
+  const variance=n>1?mults.reduce((a,v)=>a+Math.pow(v-localAvg,2),0)/n:4;
+  const std=Math.sqrt(variance);
+  const r=mults.slice(0,Math.min(3,n));
+  const wts=[0.5,0.3,0.2];
+  const wMom=r.length>0?r.reduce((a,v,i)=>a+v*(wts[i]||0.2),0)/r.reduce((a,_,i)=>a+(wts[i]||0.2),0):effectiveAvg;
+  let lowStreak=0; for(let i=0;i<mults.length;i++){if(mults[i]<2)lowStreak++;else break;}
+  let pred=effectiveAvg*0.55+wMom*0.45;
+  const reg=(effectiveAvg-(r[0]||effectiveAvg))/effectiveAvg;
+  pred+=pred*reg*0.28;
+  if(lowStreak>=2) pred*=(1+Math.min(lowStreak,5)*0.07);
+  pred=Math.max(1.05,Math.min(pred,effectiveAvg*3.5));
+  const dataConf=Math.min(n/20,1)*45, stabConf=n>1?Math.max(0,22-std*2.5):8;
+  const conf=Math.round(Math.min(Math.max(dataConf+stabConf+(n===0?0:10),14),68));
+  const rangeLow=Math.max(1.01,pred-std*0.45), rangeHigh=pred+std*0.65;
+  const thresholds=[{t:1.5,gp:GLOBAL.p15},{t:2,gp:GLOBAL.p2},{t:3,gp:GLOBAL.p3},{t:5,gp:GLOBAL.p5},{t:10,gp:GLOBAL.p10},{t:20,gp:GLOBAL.p20}];
+  const probs={};
+  thresholds.forEach(({t,gp})=>{
+    const lp=n>0?mults.filter(m=>m>=t).length/n:gp;
+    let p=blendW*lp*100+(1-blendW)*gp*100;
+    if(lowStreak>=2&&t>=2) p=Math.min(p*1.12,93);
+    if(pred>t*0.9) p=Math.min(p*1.06,93);
+    probs[t]=Math.round(Math.max(2,Math.min(p,93)));
+  });
+  return{pred,conf,rangeLow,rangeHigh,probs,lowStreak,wMom,effectiveAvg,std,n,blendW,reg};
+}
+
+// CASHOUT CALCULATOR
+function calcCashout(model){
+  // Safe = 50th percentile zone (slightly under median)
+  const safe  = Math.max(1.2, model.rangeLow * 0.9);
+  // Optimal = predicted * 0.75 (capture most of the move)
+  const optimal = Math.max(safe+0.1, model.pred * 0.75);
+  // Aggressive = near predicted value
+  const aggressive = Math.max(optimal+0.2, model.pred * 0.95);
+  return {
+    safe:  +safe.toFixed(2),
+    optimal: +optimal.toFixed(2),
+    aggressive: +aggressive.toFixed(2)
+  };
+}
+
+// ════════════════════════════════════════════════
+// PREDICT
+// ════════════════════════════════════════════════
+function predict(){
+  const multVal=parseFloat(document.getElementById('p-mult').value);
+  const timeVal=document.getElementById('p-time').value.trim() || (settings.autotime?nowStr():'');
+  const hashVal=document.getElementById('p-hash').value.trim();
+  if(isNaN(multVal)||multVal<1.01){ alert(lang==='fr'?'Entre un multiplicateur valide (min 1.01)':lang==='mg'?'Ampidiro mampitombo (min 1.01)':'Enter a valid multiplier (min 1.01)'); return; }
+  rounds.unshift({mult:multVal, time:timeVal||nowStr(), hash:hashVal||''});
+  save(); renderHist();
+
+  const model=buildModel();
+  const lastDur=estimateDur(multVal), nextDur=estimateDur(model.pred), gap=4;
+  const nextStart=addSecs(timeVal||null, lastDur+gap);
+  const nextEnd=addSecs(nextStart, nextDur);
+  const cashout=calcCashout(model);
+
+  let signal,sigClass;
+  if(model.pred<2){signal=t('sig_low');sigClass='sig-low'}
+  else if(model.pred<4){signal=t('sig_mid');sigClass='sig-mid'}
+  else if(model.pred<10){signal=t('sig_high');sigClass='sig-high'}
+  else{signal=t('sig_epic');sigClass='sig-epic'}
+
+  const multColor=model.pred<2?'var(--red)':model.pred<4?'var(--yellow)':model.pred<10?'var(--green)':'#c4b5fd';
+  const confColor=model.conf<30?'var(--red)':model.conf<50?'var(--yellow)':'var(--green)';
+
+  document.getElementById('r-signal').className=`signal-badge pulse ${sigClass}`;
+  document.getElementById('r-signal').textContent=signal;
+  document.getElementById('r-mult').textContent=model.pred.toFixed(2)+'x';
+  document.getElementById('r-mult').style.color=multColor;
+  document.getElementById('r-mult-cat').textContent=getLabel(model.pred);
+  document.getElementById('r-time').textContent=nextStart;
+  document.getElementById('r-time-sub').textContent=t('next_end')(nextEnd);
+  document.getElementById('r-conf-bar').style.width=model.conf+'%';
+  document.getElementById('r-conf-bar').style.background=confColor;
+  document.getElementById('r-conf-txt').textContent=t('conf_lbl')(model.conf,model.n);
+  document.getElementById('r-range').textContent=`${model.rangeLow.toFixed(2)}x — ${model.rangeHigh.toFixed(2)}x`;
+  document.getElementById('r-duration').textContent=t('dur_label')(nextDur);
+
+  // Cashout box
+  document.getElementById('cashout-val').textContent=cashout.optimal+'x';
+  document.getElementById('cashout-sub').textContent=t('cashout_sub')(cashout.optimal);
+  document.getElementById('cashout-pills').innerHTML=`
+    <div class="cashout-pill safe">${t('safe')}: ${cashout.safe}x</div>
+    <div class="cashout-pill">${t('optimal')}: ${cashout.optimal}x</div>
+    <div class="cashout-pill risky">${t('aggressive')}: ${cashout.aggressive}x</div>`;
+
+  // Prob pills
+  const pillColors={1.5:'var(--green)',2:'var(--cyan)',3:'var(--blue)',5:'var(--yellow)',10:'var(--orange)',20:'var(--red)'};
+  document.getElementById('r-pills').innerHTML=Object.entries(model.probs).map(([tv,p])=>`
+    <div class="prob-pill">
+      <div class="prob-thresh">≥${tv}x</div>
+      <div class="prob-pct" style="color:${pillColors[tv]||'var(--text)'}">${p}%</div>
+    </div>`).join('');
+
+  // Analysis
+  let ana='';
+  ana += `<p>${model.n<=1?t('analysis_1round'):t('analysis_nrounds')(model.n,Math.round(model.blendW*100),Math.round((1-model.blendW)*100))}</p>`;
+  if(model.lowStreak>=2) ana+=`<p>${t('analysis_lowstreak')(model.lowStreak)}</p>`;
+  if(model.reg>0.15) ana+=`<p>${t('analysis_regup')((model.reg*100).toFixed(0))}</p>`;
+  if(model.reg<-0.15) ana+=`<p>${t('analysis_regdown')((Math.abs(model.reg)*100).toFixed(0))}</p>`;
+  if(model.n>3&&model.std>5) ana+=`<p>${t('analysis_volatility')(model.std.toFixed(1))}</p>`;
+  ana+=`<p>${t('analysis_dur')(nextDur,nextStart,nextEnd)}</p>`;
+  document.getElementById('r-analysis').innerHTML=ana;
+
+  const res=document.getElementById('pred-result');
+  res.classList.add('show');
+
+  // Countdown
+  if(settings.countdown) startCountdown(lastDur+gap+Math.floor(nextDur*0.4));
+
+  // Scroll
+  setTimeout(()=>res.scrollIntoView({behavior:'smooth',block:'start'}),80);
+  beep(440,0.08,0.2);
+}
+
+// ════════════════════════════════════════════════
+// HISTORY
+// ════════════════════════════════════════════════
+function renderHist(){
+  document.getElementById('h-count').textContent=rounds.length;
+  const list=document.getElementById('hist-list');
+  if(!rounds.length){list.innerHTML=`<div class="hist-empty">${t('no_rounds')}</div>`;return;}
+  list.innerHTML=rounds.map((r,i)=>`
+    <div class="hist-item">
+      <div class="hist-num">#${i+1}</div>
+      <div class="hist-mult" style="color:${r.mult<2?'var(--red)':r.mult<5?'var(--yellow)':'var(--green)'}">${r.mult}x</div>
+      <div class="hist-time">${r.time||'—'}</div>
+      <button class="hist-del" onclick="delRound(${i})">✕</button>
+    </div>`).join('');
+}
+function addToHist(){
+  const m=parseFloat(document.getElementById('h-mult').value);
+  const tv=document.getElementById('h-time').value.trim();
+  if(isNaN(m)||m<1.01){alert('Multiplicateur invalide');return;}
+  rounds.unshift({mult:m,time:tv||nowStr(),hash:''});
+  save();renderHist();
+  document.getElementById('h-mult').value='';
+  document.getElementById('h-time').value='';
+}
+function delRound(i){rounds.splice(i,1);save();renderHist();}
+function clearHist(){if(confirm(lang==='fr'?'Vider tout l\'historique ?':'Clear all history?')){rounds=[];save();renderHist();}}
+function showBulk(){const a=document.getElementById('bulk-area');a.style.display=a.style.display==='none'?'block':'none';}
+function processBulk(){
+  const raw=document.getElementById('bulk-txt').value.trim();
+  if(!raw)return;let added=0;
+  raw.split('\n').map(l=>l.trim()).filter(Boolean).forEach(line=>{
+    const p=line.split(/[,;\t]/);const m=parseFloat(p[0]);
+    if(isNaN(m)||m<1.01)return;
+    rounds.push({mult:m,time:p[1]?.trim()||'',hash:''});added++;
+  });
+  save();renderHist();
+  document.getElementById('bulk-area').style.display='none';
+  document.getElementById('bulk-txt').value='';
+  alert(`✅ ${added} rounds importés !`);
+}
+
+// ════════════════════════════════════════════════
+// EXPORT / IMPORT JSON
+// ════════════════════════════════════════════════
+function exportJSON(){
+  if(!rounds.length){alert(lang==='fr'?'Aucune donnée à exporter.':'No data to export.');return;}
+  const data=JSON.stringify({version:'2.0',exported:new Date().toISOString(),rounds},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`jetx-history-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function importJSON(){document.getElementById('json-file').click();}
+function loadJSON(e){
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      const imported=data.rounds||data;
+      if(!Array.isArray(imported))throw new Error();
+      let added=0;
+      imported.forEach(r=>{
+        if(r.mult&&!isNaN(r.mult)&&r.mult>=1.01){rounds.push({mult:parseFloat(r.mult),time:r.time||'',hash:r.hash||''});added++;}
+      });
+      save();renderHist();
+      alert(`✅ ${added} rounds importés !`);
+    }catch{alert('❌ Fichier JSON invalide.');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ════════════════════════════════════════════════
+// VERIFY
+// ════════════════════════════════════════════════
+function doVerify(){
+  const hash=document.getElementById('v-hash').value.trim();
+  const result=document.getElementById('v-result').value.trim();
+  const box=document.getElementById('v-result-box');
+  const detail=document.getElementById('v-detail');
+  if(!hash){box.className='verify-result vr-fail show';box.textContent='⚠ Collez le HASH.';detail.style.display='none';return;}
+  let mult=null,salt='',computed='',valid=false;
+  if(result){
+    const p=result.split('_');mult=parseFloat(p[0]);salt=p.slice(1).join('_');
+    computed=CryptoJS.SHA256(result).toString().toUpperCase();
+    valid=computed===hash.toUpperCase();
+    box.className=`verify-result ${valid?'vr-ok':'vr-fail'} show`;
+    box.textContent=valid?`✅ HASH VALIDE — ${mult}x`:'❌ HASH INVALIDE';
+  }else{box.className='verify-result vr-info show';box.textContent='ℹ Hash enregistré. Ajoutez le RÉSULTAT après.';}
+  document.getElementById('v-grid').innerHTML=`
+    <div class="v-box"><div class="v-lbl">Hash fourni</div><div class="v-val" style="color:#7dd3fc;font-size:0.65rem">${hash.slice(0,30)}…</div></div>
+    <div class="v-box"><div class="v-lbl">Multiplicateur</div><div class="v-val" style="color:var(--yellow);font-size:1rem;font-family:Rajdhani;font-weight:700">${mult?mult+'x':'—'}</div></div>
+    <div class="v-box"><div class="v-lbl">Hash calculé</div><div class="v-val" style="color:${result?(valid?'#86efac':'#fca5a5'):'var(--muted)'};font-size:0.65rem">${computed?computed.slice(0,30)+'…':'—'}</div></div>
+    <div class="v-box"><div class="v-lbl">Salt UUID</div><div class="v-val" style="color:var(--muted);font-size:0.65rem">${salt||'—'}</div></div>`;
+  detail.style.display='block';
+}
+function clearVerify(){
+  document.getElementById('v-hash').value='';document.getElementById('v-result').value='';
+  document.getElementById('v-result-box').className='verify-result';
+  document.getElementById('v-detail').style.display='none';
+}
+
+// ════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════
+function getLabel(m){
+  if(m<1.5)return t('lbl_crash');if(m<2)return t('lbl_low');
+  if(m<4)return t('lbl_mid');if(m<10)return t('lbl_high');
+  if(m<50)return t('lbl_vhigh');return t('lbl_legend');
+}
+
+// ════════════════════════════════════════════════
+// DIGITAL CLOCK
+// ════════════════════════════════════════════════
+const DAYS_FR=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const DAYS_EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS_MG=['Alahady','Alatsinainy','Talata','Alarobia','Alakamisy','Zoma','Asabotsy'];
+const MONTHS_FR=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+const MONTHS_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_MG=['Jan','Feb','Mar','Apr','Mey','Jun','Jul','Aog','Sep','Okt','Nov','Des'];
+
+function updateClock(){
+  const now=new Date();
+  const h=String(now.getHours()).padStart(2,'0');
+  const m=String(now.getMinutes()).padStart(2,'0');
+  const s=String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock-time').textContent=`${h}:${m}:${s}`;
+  const days=lang==='en'?DAYS_EN:lang==='mg'?DAYS_MG:DAYS_FR;
+  const months=lang==='en'?MONTHS_EN:lang==='mg'?MONTHS_MG:MONTHS_FR;
+  document.getElementById('clock-date').textContent=`${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+setInterval(updateClock,1000);
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+// Apply saved settings toggles
+['sound','autotime','countdown'].forEach(k=>{
+  document.getElementById('t-'+k).classList.toggle('on',settings[k]);
+});
+renderHist();
+applyI18n();
+updateClock();
+</script>
+</body>
+</html>
